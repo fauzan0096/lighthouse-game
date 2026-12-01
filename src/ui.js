@@ -239,7 +239,7 @@ export class UI {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
 
-    this.el.mapTitle.textContent = data.title || 'Naksha';
+    this.el.mapTitle.textContent = data.zone || data.title || 'Naksha';
     this.el.mapFooter.textContent = data.footer || '';
 
     const pad = 18;

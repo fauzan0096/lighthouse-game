@@ -721,7 +721,7 @@ function frame(now) {
 
     const stormy = refs.moodName === 'storm' || refs.moodName === 'dusk';
     if (elapsed > nextLightning) {
-      lightning();
+      if (stormy) lightning();
       nextLightning = elapsed + (stormy ? 7 + Math.random() * 9 : 42 + Math.random() * 30);
     }
   }
