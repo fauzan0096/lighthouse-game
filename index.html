@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#05070f" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Roshni — The Last Lighthouse</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div id="hud" class="hidden">
+    <div id="topBar">
+      <div class="objWrap">
+        <div id="chapterTag">Chapter 1</div>
+        <div id="objective">…</div>
+      </div>
+
+      <div id="waypoint" class="hidden">
+        <div id="waypointArrow">▲</div>
+        <div class="wpText">
+          <span id="waypointLabel">Lighthouse</span>
+          <span id="waypointDist">0 m door</span>
+        </div>
+      </div>
+
+      <div class="topBtns">
+        <button id="btnMap" class="roundBtn" aria-label="Naksha">◎</button>
+        <button id="btnGuide" class="roundBtn" aria-label="Madad">?</button>
+        <button id="btnSettings" class="roundBtn" aria-label="Settings">⚙</button>
+      </div>
+    </div>
+
+    <div id="minimapWrap">
+      <canvas id="minimap"></canvas>
+      <div class="mmMeta">
+        <span id="minimapZone">Durgapur</span>
+        <span id="minimapDist"></span>
+      </div>
+    </div>
+
+    <div id="riskWrap" class="hidden">
+      <div class="riskTrack"><div id="riskBar"></div></div>
+      <span class="riskLabel">DEKHA JA RAHA HAI</span>
+    </div>
+
+    <div id="crosshair"></div>
+    <div id="prompt" class="hidden"><span class="dot"></span><span id="promptLabel">Dekho</span></div>
+    <div id="subtitle" class="hidden"></div>
+    <div id="toasts"></div>
+
+    <div id="bottomBar">
+      <button id="btnTorch" class="hudBtn">Torch</button>
+      <button id="btnCrouch" class="hudBtn">Chhupo</button>
+      <button id="btnInteract" class="hudBtn primary">Dekho</button>
+      <button id="btnJournal" class="hudBtn">Chitthiyan</button>
+      <button id="btnQuests" class="hudBtn">Kaam</button>
+    </div>
+
+    <div id="walkHint" class="hidden">LEFT hisse pe drag = chalna</div>
+    <div id="stickBase" class="hidden"><div id="stickKnob"></div></div>
+  </div>
+
+  <!-- ============ MAP ============ -->
+  <div id="mapPanel" class="panel hidden">
+    <div class="panelInner">
+      <div class="panelHead">
+        <h3 id="mapTitle">Naksha</h3>
+        <button id="mapClose" class="xBtn" aria-label="Band karo">✕</button>
+      </div>
+      <div class="mapStage"><canvas id="mapCanvas"></canvas></div>
+      <div id="mapFooter" class="mapFooter"></div>
+    </div>
+  </div>
+
+  <!-- ============ START ============ -->
+  <div id="start" class="screen">
+    <div class="startInner">
+      <div class="eyebrow">Konkan Coast · 1971 — 2021</div>
+      <h1>ROSHNI</h1>
+      <div class="sub">THE LAST LIGHTHOUSE</div>
+      <p class="blurb">
+        Meera apne dadaji ka purana lighthouse bechne aati hai.
+        Wahan use chitthiyan milti hain — aur har chitthi ek naya sach kholti hai.
+      </p>
+      <button id="startBtn" class="bigBtn">Shuru karo</button>
+      <div class="controls">
+        <span>Chalna: LEFT drag</span>
+        <span>Ghoomna: RIGHT drag</span>
+        <span>Dekho: bada button</span>
+      </div>
+      <div class="chapters">5 chapters · 3 endings · 1 raaz</div>
+    </div>
+  </div>
+
+  <!-- ============ CARD ============ -->
+  <div id="overlay" class="screen hidden">
+    <div id="card">
+      <h2 id="cardTitle"></h2>
+      <div id="cardBody"></div>
+      <div id="cardActions"></div>
+    </div>
+  </div>
+
+  <!-- ============ CHAPTER CARD ============ -->
+  <div id="titleCard" class="screen hidden">
+    <div class="tcInner">
+      <div id="tcEyebrow" class="tcEyebrow"></div>
+      <div id="tcTitle" class="tcTitle"></div>
+      <div id="tcSub" class="tcSub"></div>
+      <div class="tcLine"></div>
+    </div>
+  </div>
+
+  <!-- ============ ENDING ============ -->
+  <div id="endingScreen" class="screen hidden">
+    <div class="endInner">
+      <h2 id="endTitle"></h2>
+      <div id="endBody"></div>
+      <div id="endActions"></div>
+    </div>
+  </div>
+
+  <div id="flash"></div>
+  <div id="fade"></div>
+
+  <div id="fatal" class="hidden">
+    <div class="fatalInner">
+      <h2>Kuch atak gaya</h2>
+      <p class="fatalText"></p>
+      <p class="fatalHint">Iska screenshot bhej dena — turant theek kar dunga.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function show(msg) {
+      var box = document.getElementById('fatal');
+      if (!box) return;
+      box.classList.remove('hidden');
+      var t = box.querySelector('.fatalText');
+      if (t) t.textContent = msg;
+    }
+    window.addEventListener('error', function (e) {
+      var where = '';
+      if (e.filename) {
+        var parts = String(e.filename).split('/');
+        where = ' [' + parts[parts.length - 1] + ':' + (e.lineno || 0) + ']';
+      }
+      show((e.message || 'Script error') + where);
+    });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e.reason;
+      show('Promise: ' + (r && r.message ? r.message : String(r)));
+    });
+  })();
+</script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
