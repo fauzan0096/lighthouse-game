@@ -476,6 +476,11 @@ function openSettings() {
 }
 
 $('btnTorch').addEventListener('click', toggleTorch);
+$('btnNext').addEventListener('click', () => {
+  if (ui.isOpen() || !game.state.started) return;
+  audio.click();
+  game.showNext();
+});
 $('btnCrouch').addEventListener('click', toggleCrouch);
 $('btnInteract').addEventListener('click', () => {
   if (ui.isOpen()) return;

@@ -49,8 +49,18 @@ raushni, fog, barish aur aawaz sab mission ke hisaab se badalte hain.
   draw call). Har ped/insaan ke neeche contact shadow, isliye zameen par chipke lagte hain.
 - Coconut palms: curved trunk + 9 patte per ped, poora grove sirf 3 draw call mein
 - Post-processing: bloom + colour grade + vignette + grain
-- Music: code se bana score (pad + bass + halki dhun) + reverb, mission ke mausam aur tension ke hisaab se badalta hai
-- Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal, foghorn) — koi audio file nahi, aur master pe compressor hai taaki aawaaz kabhi "phati" na lage
+- Music: code se bana score — D-minor pad + bass + ek yaad reh jaane wali 4-bar dhun,
+  halki arpeggio aur kabhi-kabhi ek bell. Reverb ke saath, mission ke mausam aur tension ke
+  hisaab se khulta/bharta hai; dialogue ke waqt khud dheema ho jata hai.
+- Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal, foghorn) —
+  koi audio file nahi. Barish ki awaaz ab band-passed aur dheemi hai, aur master pe compressor
+  hai taaki kuch bhi "phata" na lage.
+- **Mission ke baad:** har chapter poora hone par "Mission poora" card aata hai — stats ke saath —
+  aur do raaste: **Agla mission →** ya **Yahin ruko**. Ruk gaye to upar ka "Agla mission" chip
+  hamesha maujood rehta hai, jab chaaho next level shuru karo.
+- Gaon ke naye log: **Gauri** (chhoti bachchi jo lighthouse ki chappal-wali kahani sunati hai),
+  **Kalu** (bakri jo sab kuch kha jaati hai) aur **Raghav ke saath chai** — mazaak, thodi dar,
+  aur thoda sukoon, sab ek jagah.
 - **Voice narration:** sirf **dialogue** bolta hai (NPC ki baat-cheet) — device ki apni awaaz (speechSynthesis) se. Hindi voice ho to Devanagari, warna Hinglish en-IN voice se. Baaki sab (chitthi, brief, hint, ending) chup rehta hai. Settings mein on/off.
 - GTA-style minimap: aap kahan ho, kahan jana hai, kitna door hai
 

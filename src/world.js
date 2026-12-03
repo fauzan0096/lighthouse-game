@@ -1164,6 +1164,8 @@ export function buildWorld(scene) {
 
   standAt({ robe: 0x6a4a5a, female: true, hair: 0x1f1714, pallu: 0xb06a4a }, 3.6, -13.4, 2.2);
   standAt({ robe: 0x42504a, shawl: 0x35413c, cap: 0x3a3326, hair: 0x2a221c, skin: 0x82603f }, -2.4, 66.5, 1.4);
+  standAt({ robe: 0x8a7a5a, trouser: 0x3a3128, hair: 0x221a14, female: true, skin: 0x9a6f52, scale: 0.66 }, 9.5, 22.5, 2.9);
+  positions.gauri = new THREE.Vector3(9.5, groundHeight(9.5, 22.5) + 1.0, 22.5);
 
   positions.raghav = new THREE.Vector3(-17, groundHeight(-17, -3) + 1.35, -3);
   positions.lakshmi = new THREE.Vector3(13, groundHeight(13, -12) + 1.35, -12);
@@ -1349,6 +1351,101 @@ export function buildWorld(scene) {
   makeChicken(2.2, 30.4, 1.9);
   makeCow(-11.4, 2.6, -1.1);
   makeCow(-30, 25, 2.4);
+
+  function chaiStall(x, z, ry) {
+    const g = new THREE.Group();
+    const gy = groundHeight(x, z);
+    g.position.set(x, gy, z);
+    g.rotation.y = ry;
+    const bench = box(1.4, 0.12, 0.58, matWood);
+    bench.position.y = 0.45;
+    bench.castShadow = true;
+    g.add(bench);
+    for (const dx of [-0.55, 0.55]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.45, 6), matWoodDark);
+      leg.position.set(dx, 0.22, 0);
+      g.add(leg);
+    }
+    const stove = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.4, 10), solid(0x6a4a3a, 1));
+    stove.position.set(-0.48, 0.28, 0.48);
+    stove.castShadow = true;
+    g.add(stove);
+    const emberMat = new THREE.MeshBasicMaterial({ color: 0xff8a3a });
+    const ember = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), emberMat);
+    ember.position.set(-0.48, 0.26, 0.66);
+    g.add(ember);
+    const kettle = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), solid(0xb6b2a8, 0.45));
+    kettle.position.set(-0.48, 0.53, 0.48);
+    g.add(kettle);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 0.22, 6), solid(0xb6b2a8, 0.45));
+    spout.position.set(-0.32, 0.58, 0.48);
+    spout.rotation.z = -0.7;
+    g.add(spout);
+    for (let i = 0; i < 3; i++) {
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.07, 8), solid(0xd9d2c4, 0.7));
+      cup.position.set(-0.12 + i * 0.16, 0.54, 0.02);
+      g.add(cup);
+    }
+    scene.add(g);
+    animals.push({
+      update(dt, t) {
+        ember.scale.setScalar(0.9 + Math.sin(t * 6.2) * 0.12);
+        emberMat.color.setHex(Math.sin(t * 2) > 0 ? 0xff8a3a : 0xffb060);
+      },
+    });
+    colliders.push({ type: 'circle', area: 'main', x, z, r: 0.85 });
+  }
+
+  function makeGoat(x, z, ry) {
+    const g = new THREE.Group();
+    const gy = groundHeight(x, z);
+    g.position.set(x, gy, z);
+    g.rotation.y = ry;
+    const hide = solid(0x8a7b66, 0.95);
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.5, 5, 10), hide);
+    body.rotation.z = Math.PI / 2;
+    body.position.y = 0.62;
+    body.castShadow = true;
+    g.add(body);
+    for (const dx of [-0.26, 0.26]) {
+      for (const dz of [-0.13, 0.13]) {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.032, 0.5, 5), solid(0x7a6a58, 1));
+        leg.position.set(dx, 0.25, dz);
+        g.add(leg);
+      }
+    }
+    const headPivot = new THREE.Group();
+    headPivot.position.set(-0.46, 0.72, 0);
+    g.add(headPivot);
+    const head = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.15, 4, 8), hide);
+    head.rotation.z = Math.PI / 2;
+    head.position.set(-0.09, 0, 0);
+    headPivot.add(head);
+    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.13, 5), solid(0x6a5c4c, 1));
+    beard.position.set(-0.16, -0.1, 0);
+    beard.rotation.x = Math.PI;
+    headPivot.add(beard);
+    for (const dz of [-0.05, 0.05]) {
+      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.11, 5), solid(0xb0a48e, 0.7));
+      horn.position.set(-0.02, 0.1, dz);
+      horn.rotation.z = 0.5;
+      headPivot.add(horn);
+    }
+    scene.add(g);
+    animals.push({
+      update(dt, t) {
+        headPivot.rotation.z = -0.1 - Math.max(0, Math.sin(t * 0.55 + x)) * 0.42;
+        headPivot.rotation.y = Math.sin(t * 0.31 + z) * 0.3;
+        g.position.y = gy + Math.sin(t * 1.1 + z) * 0.008;
+      },
+    });
+    colliders.push({ type: 'circle', area: 'main', x, z, r: 0.42 });
+  }
+
+  chaiStall(-15.6, -0.7, 0.7);
+  makeGoat(4.9, 6.4, -0.5);
+  positions.chai = new THREE.Vector3(-15.6, groundHeight(-15.6, -0.7) + 1.0, -0.7);
+  positions.goat = new THREE.Vector3(4.9, groundHeight(4.9, 6.4) + 0.95, 6.4);
 
   /* ------------------------------------------------------------------ */
   /* coconut palms — instanced (three draw calls for the whole grove)    */

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LETTERS, DIALOGUES, CHAPTERS, MISSIONS, PUZZLES, TOWERS, QUESTS, ENDINGS, objectiveFor } from './story.js';
+import { LETTERS, DIALOGUES, CHAPTERS, MISSIONS, PUZZLES, TOWERS, QUESTS, ENDINGS, QUIPS, objectiveFor } from './story.js';
 import { softGlow } from './materials.js';
 
 export function createGame(ctx) {
@@ -38,15 +38,37 @@ export function createGame(ctx) {
       arunDone: false,
       pipeDone: false,
       oilDone: false,
+      gauri: false,
+      chai: false,
     },
   };
 
   const hotspots = [];
   let current = null;
+  let pendingNext = null;
 
   /* ---------------------------------------------------------------- */
   /* helpers                                                           */
   /* ---------------------------------------------------------------- */
+  function finishLevel(data, nextFn, stayLine) {
+    pendingNext = { data, nextFn, stayLine };
+    ui.nextMission(data.nextLabel);
+    const goNext = () => {
+      pendingNext = null;
+      ui.nextMission(null);
+      nextFn();
+    };
+    ui.levelComplete(data, goNext, () => {
+      if (stayLine) say(stayLine, 4600);
+      ui.toast('Agla mission — upar ka button dabao, jab chaaho.');
+    });
+  }
+
+  function showNext() {
+    if (!pendingNext) return;
+    finishLevel(pendingNext.data, pendingNext.nextFn, pendingNext.stayLine);
+  }
+
   function refresh() {
     const m = MISSIONS[state.chapter] || MISSIONS[1];
     ui.objective(objectiveFor(state));
@@ -114,6 +136,8 @@ export function createGame(ctx) {
   function enterChapter(n) {
     state.chapter = n;
     state.risk = 0;
+    pendingNext = null;
+    ui.nextMission(null);
     ui.risk(null);
     refresh();
     const meta = CHAPTERS[n];
@@ -167,6 +191,7 @@ export function createGame(ctx) {
     audio.note(392.0, 1.6, 0.12);
     audio.clunk();
     toast(`Spark plug mila — ${label} (${state.flags.fuses}/3)`);
+    say(QUIPS.fuse[Math.min(state.flags.fuses, QUIPS.fuse.length) - 1], 4200);
     refresh();
   }
 
@@ -213,6 +238,7 @@ export function createGame(ctx) {
             } else {
               audio.buzz();
               hint.textContent = 'Lock garajta hai… phir se socho. (chaalis, shoonya, ek)';
+              say(QUIPS.wrongCode[Math.floor(Math.random() * QUIPS.wrongCode.length)], 3600);
               ctx.lightning();
             }
           },
@@ -273,15 +299,17 @@ export function createGame(ctx) {
   }
 
   function chapterOneEnd() {
-    ui.overlay({
+    finishLevel({
+      index: 1,
       title: 'Chapter 1 · Aakhri Roshni',
-      paragraphs: [
+      lines: [
         'Roshni jal gayi. Aur samundar se ek signal aaya — jo sirf tumhare liye tha.',
+        'Raste mein Kalu bakri ne nayi torch ka button chaba liya. Ab wo bhi raazdaar hai.',
         'Dadaji ki chitthi ki aakhri line: "Ab gaon jao. Unse milo jo ab tak chup hain."',
-        'Gaon ke chaar buzurg us raat keepers ke saath the. Aur ek naam aaj tak nahi liya jaata.',
       ],
-      actions: [{ label: 'Chapter 2 · Samundar Ka Raaz', onClick: () => { ui.closeOverlay(); enterChapter(2); } }],
-    });
+      stats: [`Chitthiyan: ${state.letters.length}`, 'Generator: chalu', 'Roshni: jalti hui'],
+      nextLabel: 'Agla mission · Samundar Ka Raaz →',
+    }, () => enterChapter(2), 'Gaon wahin hai. Jab chaaho jao — roshni jal rahi hai.');
   }
 
   /* ---------------------------------------------------------------- */
@@ -339,16 +367,17 @@ export function createGame(ctx) {
     say('"S ne dhokha diya."', 5600);
     audio.whisper();
     setTimeout(() => {
-      ui.overlay({
+      finishLevel({
+        index: 2,
         title: 'Chapter 2 · Samundar Ka Raaz',
-        paragraphs: [
-          'Diary ke aakhri panne pe ek hi line thi: "S ne dhokha diya."',
-          'Sundar. Gaon ka sabse ameer aadmi. Dadaji ka sabse achha dost.',
-          'Us raat kisi ne woh roshni bheji jo keepers ne nahi bheji thi. Aur chaalis log samundar mein rah gaye.',
-          'Aaj bhi Sundar gaon pe raaj karta hai. Aur usne hi Dadaji ko badnaam kiya.',
+        lines: [
+          'Diary ki aakhri line: "S ne dhokha diya." S — Sundar. Gaon ka sabse ameer aadmi, aur Dadaji ka sabse achha dost.',
+          'Gauri ne kaha raat ko lighthouse mein chappal ki awaaz chalti hai. Tum bhi sun rahi thi — koi seedhi chadh raha tha.',
+          'Aaj raat gaon mein sirf ek ghar ki roshni tez hai: Sundar ka. Wahi se sach nikalega.',
         ],
-        actions: [{ label: 'Chapter 3 · Dhokha', onClick: () => { ui.closeOverlay(); enterChapter(3); } }],
-      });
+        stats: ['Teen buzurg: mile', `Chitthiyan: ${state.letters.length}`, 'Diary: mili'],
+        nextLabel: 'Agla mission · Dhokha →',
+      }, () => enterChapter(3), 'Ek raat aur. Sundar ka ghar abhi bhi jaag raha hai.');
     }, 5000);
   }
 
@@ -495,15 +524,17 @@ export function createGame(ctx) {
       ctx.fadeTo(() => {
         go('main', new THREE.Vector3(-16, 0, 27), 0.4, 0);
         audio.thunder();
-        ui.overlay({
+        finishLevel({
+          index: 3,
           title: 'Chapter 3 · Dhokha',
-          paragraphs: [
+          lines: [
             'Tum bhaag nikli — par peeche se roshni gayi. Sundar ne lighthouse jalane ki koshish ki.',
-            'Barish ne aag bujha di. Par us raat tumhe ek purani chitthi mili, jo gaon ke kisi buzurg ne chhupayi thi: "Agar main mar gaya, to sach mere saath mat dabao — lighthouse #5 pe jao."',
-            'Paanchva lighthouse ek chhupae hue island pe hai. Wahi S.S. Malabar ki asli jagah hai.',
+            'Barish ne aag bujha di. Mausam, kam se kam, tumhara dost hai.',
+            'Purani chitthi: "agar main mar gaya, to sach mere saath mat dabao — lighthouse #5 pe jao."',
           ],
-          actions: [{ label: 'Chapter 4 · Aakhri Lighthouse', onClick: () => { ui.closeOverlay(); enterChapter(4); } }],
-        });
+          stats: [`Document: ${state.flags.docs}/3`, 'Signal: decode', 'Roshni: bachi'],
+          nextLabel: 'Agla mission · Aakhri Lighthouse →',
+        }, () => enterChapter(4), 'Saans lo. Phir boat. Sundar ab tumhe dhoondh raha hai.');
       });
     });
   }
@@ -523,7 +554,8 @@ export function createGame(ctx) {
       state.flags.towers = 0;
       refresh();
       ui.toast('Galat kram — saari roshniyan bujh gayi.');
-      say('Naksha yaad karo: lahar, machhli, langar, chidiya, chaand.', 4200);
+      say(QUIPS.wrongTower[Math.floor(Math.random() * QUIPS.wrongTower.length)], 3400);
+      setTimeout(() => say('Naksha yaad karo: lahar, machhli, langar, chidiya, chaand.', 4400), 3600);
       return;
     }
     areas.towers.set(index, true);
@@ -556,15 +588,17 @@ export function createGame(ctx) {
     state.flags.letter4 = true;
     openLetter('letter4', () => {
       setTimeout(() => {
-        ui.overlay({
+        finishLevel({
+          index: 4,
           title: 'Chapter 4 · Aakhri Lighthouse',
-          paragraphs: [
-            'Paanch lighthouses ek saath jal rahe hain. Aur samundar ne jawab diya.',
+          lines: [
+            'Paanch lighthouses ek saath jal rahe hain. Aur samundar ne jawab diya — do roshniyan, door se.',
             'Dadaji ka aakhri message: main use bacha nahi paya, par maine sach chhupaya nahi. Ab tum decide karo.',
             'Lighthouse ke andar, peeche ka kamra — jise Dadaji ne chupke se banaya tha. Waha uska aakhri kaam hai.',
           ],
-          actions: [{ label: 'Chapter 5 · Nayi Roshni', onClick: () => { ui.closeOverlay(); enterChapter(5); } }],
-        });
+          stats: ['Lighthouse: 5/5', 'Patthar: padha', `Chitthiyan: ${state.letters.length}`],
+          nextLabel: 'Agla mission · Nayi Roshni →',
+        }, () => enterChapter(5), 'Museum ka darwaza khula hai. Jab taiyaar ho.');
       }, 900);
     });
   }
@@ -750,6 +784,41 @@ export function createGame(ctx) {
       when: () => state.chapter === 2 || state.chapter === 5,
       run: () => talkTo(key),
     });
+  });
+
+  /* --- gaon ke chhote log (mazaak + thodi dar) --- */
+  addHotspot({
+    id: 'gauri', pos: P.gauri, radius: 2.6, color: BLUE,
+    label: 'Gauri se baat karo',
+    when: () => state.chapter <= 2 || state.chapter === 5,
+    run: () => {
+      const first = !state.flags.gauri;
+      state.flags.gauri = true;
+      runDialogue(first ? 'gauri' : 'gauri_again');
+    },
+  });
+
+  addHotspot({
+    id: 'kalu', pos: P.goat, radius: 2.5, color: ORANGE,
+    label: 'Kalu se baat karo (bakri)',
+    when: () => true,
+    run: () => runDialogue('kalu'),
+  });
+
+  addHotspot({
+    id: 'chai', pos: P.chai, radius: 2.3, color: ORANGE,
+    label: 'Raghav ke saath chai piyo',
+    when: () => state.chapter === 2 || state.chapter === 5,
+    run: () => {
+      const first = !state.flags.chai;
+      state.flags.chai = true;
+      runDialogue(first ? 'chai' : 'chai_again', () => {
+        if (first) {
+          audio.shimmer();
+          toast('Chai. Dimaag thoda saaf, dil thoda halka.');
+        }
+      });
+    },
   });
 
   /* --- Sundar's house --- */
@@ -1148,6 +1217,7 @@ export function createGame(ctx) {
           { x: -17, z: -3, label: 'Raghav', color: '#9fd8ff' },
           { x: 13, z: -12, label: 'Lakshmi', color: '#9fd8ff' },
           { x: 24, z: 6, label: 'Baban', color: '#9fd8ff' },
+          { x: 9.5, z: 22.5, label: 'Gauri', color: '#9fd8ff' },
         ],
         player: { x: player.pos.x, z: player.pos.z, yaw: player.yaw },
         footer: `Bharosa: ${done}/3 · Chitthiyan: ${state.letters.length}`,
@@ -1257,6 +1327,7 @@ export function createGame(ctx) {
     lettersData,
     openLetter,
     enterChapter,
+    showNext,
     current: () => current,
   };
 }

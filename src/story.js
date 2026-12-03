@@ -79,6 +79,7 @@ export const LETTERS = {
       'Main pachaas saal se ye sach chhupa raha hoon. Ab tum aa gayi ho.',
       'Mujhe maaf kar dena?',
       '— Dadaji',
+      'P.S. Ghar ke bahar ek bakri hai — Kalu. Use kuch mat dena. Wo sab kha jaati hai. Chitthi bhi.',
     ],
   },
   diary: {
@@ -224,6 +225,43 @@ export const DIALOGUES = {
   },
   voice1: { name: 'Samundar', lines: ['Tum aakhri ho, Meera.'] },
   island_arrive: { name: 'Aakhri Lighthouse', lines: ['Paanch tower. Paanch nishaan. Aur beech mein ek patthar.'] },
+  gauri: {
+    name: 'Gauri (bachchi)',
+    lines: [
+      'Aap Meera didi ho? Aapke Dadaji mujhe toffee dete the. Chori chhupke — kyunki Mummy mana karti thi.',
+      'Main ek baar raat ko lighthouse gayi thi. Andar koi tha. Koi seedhi chadh raha tha. Chappal ki awaaz.',
+      'Par Dadaji to akela rehte the. Aur woh chappal… woh aaj bhi chalti hai. Aapko dar nahi lagta?',
+      'Mujhe nahi lagta. Woh bura nahi hai. Woh bas kuch dhoondh raha hai.',
+    ],
+  },
+  gauri_again: {
+    name: 'Gauri',
+    lines: [
+      'Raat ko bahar mat jaana, didi. Woh chappal aapke peeche bhi chalegi.',
+      'Aur haan — Kalu ko apna kuch mat dena. Woh pichhle hafte meri chappal kha gayi thi. Ek hi.',
+    ],
+  },
+  chai: {
+    name: 'Raghav Kaka',
+    lines: [
+      'Baith. Ek cup chai. Tumhare Dadaji ke haath jaisi nahi hogi — par achhi hai.',
+      'Dekh, samundar kabhi chup nahi hota. Woh bas awaaz badalta hai. Aaj woh dheema hai. Iska matlab woh sun raha hai.',
+      'Ek baat aur. Tumhare Dadaji raat bhar neend mein hilte rehte the. Pachaas saal. Main jaanta hoon — hum dono ek hi deewar ke us paar sote the.',
+      'Chai khatam karo. Thandi chai pe sach nahi bolte.',
+    ],
+  },
+  chai_again: {
+    name: 'Raghav Kaka',
+    lines: ['Chai khatam. Ab jao. Aur Meera — agar tum wo darwaza kholo, to mujhe pehle bata dena.'],
+  },
+  kalu: {
+    name: 'Kalu (bakri)',
+    lines: [
+      'Kalu tumhe dekh kar chabana band kar deti hai. Poora ek second ke liye.',
+      '"Mehhh," kehti hai woh. Iska matlab: tu wapas aa gayi. Aur kuch khane ko laayi?',
+      'Dadaji ki chitthi mein iska naam tha. "Sab kuch kha jaati hai." Generator ka taala bhi? Nahi. Aaj nahi.',
+    ],
+  },
 };
 
 export const PUZZLES = {
@@ -231,6 +269,23 @@ export const PUZZLES = {
   // chhota/lamba — purane keepers ka signal (teen roshni = khatra)
   signal: ['long', 'short', 'short', 'long', 'short'],
   towerOrder: ['lahar', 'machhli', 'langar', 'chidiya', 'chaand'],
+};
+
+// Meera ki andar ki awaaz — mazaak ke saath, taaki game bhaari na lage.
+export const QUIPS = {
+  fuse: [
+    'Ek spark plug. Chhota, ziddi, zaroori — bilkul meri tarah.',
+    'Do ho gaye. Ab generator ko manana baaki hai.',
+    'Teeno. Meera 3 — pachaas saal ka sannata 0.',
+  ],
+  wrongCode: [
+    'Taala garajta hai — jaise koi purana aadmi hans raha ho.',
+    'Nahi. "Chaalis, shoonya, ek." Dadaji ne aasan nahi chhoda tha.',
+  ],
+  wrongTower: [
+    'Sab bujh gaya. Samundar mazaak nahi samajhta.',
+    'Paanch roshniyan, ek hi kram. Dobara.',
+  ],
 };
 
 export const TOWERS = [

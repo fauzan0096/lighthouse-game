@@ -116,28 +116,27 @@ export class AmbientAudio {
     wl.start();
     this.windGain = wg;
 
-    // barish — patli, narm; koi tez hiss nahi
+    // barish — patli, narm; kaan mein chubhe bina
     const rain = ctx.createBufferSource();
     rain.buffer = this.noiseBuf;
     rain.loop = true;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
-    hp.frequency.value = 520;
+    hp.frequency.value = 700;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 5200;
+    lp.frequency.value = 3000;
     const rg = ctx.createGain();
-    rg.gain.value = 0.016;
+    rg.gain.value = 0.006;
     rain.connect(hp);
     hp.connect(lp);
     lp.connect(rg);
     rg.connect(this.master);
-    rg.connect(this.reverbSend);
     rain.start();
     const rl = ctx.createOscillator();
-    rl.frequency.value = 0.09;
+    rl.frequency.value = 0.08;
     const rlg = ctx.createGain();
-    rlg.gain.value = 0.006;
+    rlg.gain.value = 0.0024;
     rl.connect(rlg);
     rlg.connect(rg.gain);
     rl.start();
@@ -169,82 +168,113 @@ export class AmbientAudio {
     this.seaGain = sg;
   }
 
-  /* ---------------- score: pad + bass + sparse melody ---------------- */
-  _scoreStart() {
+  /* ---------------- score: pad + bass + dhun (game ka theme) ---------------- */
+  _tone(freq, at, dur, vol, type, cutoff) {
+    if (!this.ctx || !this.music) return;
     const ctx = this.ctx;
-    const progression = [
-      { chord: [146.83, 220.0, 293.66, 349.23], bass: 73.42 },
-      { chord: [130.81, 196.0, 261.63, 329.63], bass: 65.41 },
-      { chord: [174.61, 261.63, 349.23, 440.0], bass: 87.31 },
-      { chord: [164.81, 246.94, 329.63, 415.3], bass: 82.41 },
-    ];
-    const scale = [293.66, 349.23, 392.0, 440.0, 523.25, 587.33, 698.46];
-    const bar = 6.4;
-    let step = 0;
+    const o = ctx.createOscillator();
+    o.type = type || 'triangle';
+    o.frequency.value = freq;
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = cutoff || 1800;
+    const g = ctx.createGain();
+    const attack = Math.min(0.55, dur * 0.3);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(f);
+    f.connect(g);
+    g.connect(this.music);
+    g.connect(this.reverbSend);
+    o.start(at);
+    o.stop(at + dur + 0.08);
+  }
 
-    const pad = (freqs) => {
-      const t0 = ctx.currentTime + 0.05;
-      const level = 0.045 + this.intensity * 0.035;
-      const bus = ctx.createGain();
-      bus.gain.setValueAtTime(0.0001, t0);
-      bus.gain.linearRampToValueAtTime(level, t0 + 2.3);
-      bus.gain.setValueAtTime(level, t0 + bar - 2.1);
-      bus.gain.exponentialRampToValueAtTime(0.0001, t0 + bar);
-      const filt = ctx.createBiquadFilter();
-      filt.type = 'lowpass';
-      filt.frequency.value = 650 + this.intensity * 1500;
-      bus.connect(filt);
-      filt.connect(this.music);
-      filt.connect(this.reverbSend);
-      freqs.forEach((f) => {
-        for (const det of [-6, 6]) {
-          const o = ctx.createOscillator();
-          o.type = 'triangle';
-          o.frequency.value = f * (1 + det / 1200);
-          o.connect(bus);
-          o.start(t0);
-          o.stop(t0 + bar + 0.1);
-        }
-      });
-    };
-
-    const bass = (freq) => {
-      const t0 = ctx.currentTime + 0.05;
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = freq;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(0.07, t0 + 1.1);
-      g.gain.setValueAtTime(0.07, t0 + bar - 1.9);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + bar - 0.2);
-      o.connect(g);
-      g.connect(this.music);
-      g.connect(this.reverbSend);
-      o.start(t0);
-      o.stop(t0 + bar);
-    };
-
-    const melody = () => {
-      if (Math.random() < 0.5 + this.intensity * 0.35) {
-        const f = scale[Math.floor(Math.random() * scale.length)];
-        this.note(f * (Math.random() < 0.35 ? 2 : 1), 3.0, 0.04 + this.intensity * 0.03, 'music');
+  _pad(freqs, at, dur, level, cutoff) {
+    if (!this.ctx || !this.music) return;
+    const ctx = this.ctx;
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(0.0001, at);
+    bus.gain.linearRampToValueAtTime(level, at + 1.9);
+    bus.gain.setValueAtTime(level, at + dur - 1.6);
+    bus.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    const filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.frequency.setValueAtTime(cutoff * 0.55, at);
+    filt.frequency.linearRampToValueAtTime(cutoff, at + dur * 0.55);
+    filt.Q.value = 0.7;
+    bus.connect(filt);
+    filt.connect(this.music);
+    filt.connect(this.reverbSend);
+    freqs.forEach((f) => {
+      for (const det of [-7, 7]) {
+        const o = ctx.createOscillator();
+        o.type = 'triangle';
+        o.frequency.value = f * (1 + det / 1400);
+        o.connect(bus);
+        o.start(at);
+        o.stop(at + dur + 0.1);
       }
-    };
+    });
+  }
+
+  _scoreStart() {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const bar = 6.4;
+    const beat = bar / 4;
+
+    // D minor: ghar → yaad → umeed → lautna
+    const prog = [
+      { chord: [146.83, 174.61, 220.0, 293.66], bass: 73.42 },
+      { chord: [116.54, 146.83, 174.61, 233.08], bass: 58.27 },
+      { chord: [87.31, 130.81, 174.61, 220.0], bass: 87.31 },
+      { chord: [130.81, 164.81, 196.0, 261.63], bass: 65.41 },
+    ];
+
+    // 4-bar dhun — yaad reh jaane wala motif
+    const tune = [
+      [[0.0, 440.0, 2.1], [1.55, 392.0, 1.5], [2.85, 349.23, 2.3]],
+      [[0.25, 349.23, 1.9], [1.75, 440.0, 1.4], [3.0, 466.16, 2.4]],
+      [[0.15, 523.25, 1.7], [1.65, 440.0, 1.6], [2.9, 392.0, 2.2]],
+      [[0.35, 392.0, 1.5], [1.8, 329.63, 2.2], [3.15, 293.66, 2.6]],
+    ];
+    const sparkle = [587.33, 659.25, 523.25, 698.46];
+    let step = 0;
 
     const playBar = () => {
       if (!this.ctx) return;
       if (!this.muted) {
-        const ch = progression[step % progression.length];
-        pad(ch.chord);
-        bass(ch.bass);
-        setTimeout(melody, 1500 + Math.random() * 2400);
-        setTimeout(melody, 3800 + Math.random() * 1600);
+        const t0 = ctx.currentTime + 0.06;
+        const inten = this.intensity;
+        const ch = prog[step % prog.length];
+        this._pad(ch.chord, t0, bar, 0.05 + inten * 0.035, 520 + inten * 1500);
+        this._tone(ch.bass, t0, bar * 0.92, 0.052, 'sine', 260);
+        this._tone(ch.bass * 2, t0 + beat * 2, bar * 0.45, 0.024, 'sine', 300);
+
+        // halki arpeggio — jaise chalti hui roshni
+        ch.chord.forEach((f, i) => {
+          if (i > 2 && Math.random() < 0.3) return;
+          this._tone(f * 2, t0 + beat * (0.5 + i * 0.25), 1.5, 0.019 + inten * 0.011, 'triangle', 2600);
+        });
+
+        // dhun
+        tune[step % tune.length].forEach(([bt, f, d]) => {
+          this._tone(f, t0 + bt * beat, d, 0.045 + inten * 0.02, 'triangle', 1500 + inten * 900);
+        });
+
+        // kabhi kabhi ek chhoti bell — umeed
+        if (Math.random() < 0.34 + inten * 0.3) {
+          const f = sparkle[Math.floor(Math.random() * sparkle.length)];
+          this._tone(f, t0 + beat * (2.4 + Math.random() * 1.2), 2.6, 0.025, 'sine', 3200);
+        }
+
         step += 1;
       }
       setTimeout(playBar, bar * 1000);
     };
-    setTimeout(playBar, 1800);
+    setTimeout(playBar, 1600);
   }
 
   /* ---------------- barish ki boondein (chhat pe) ---------------- */
@@ -258,9 +288,9 @@ export class AmbientAudio {
       const f = ctx.createBiquadFilter();
       f.type = 'bandpass';
       f.frequency.value = 1200 + Math.random() * 2400;
-      f.Q.value = 3;
+      f.Q.value = 2.1;
       const g = ctx.createGain();
-      const vol = 0.01 * this.rainLevel;
+      const vol = 0.0042 * this.rainLevel;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(vol, t + 0.005);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
@@ -271,7 +301,7 @@ export class AmbientAudio {
       src.start(t);
       src.stop(t + 0.12);
     }
-    const next = 100 + Math.random() * 320;
+    const next = 200 + Math.random() * 480;
     setTimeout(() => this._dropsLoop(), next);
   }
 
@@ -295,9 +325,9 @@ export class AmbientAudio {
     if (!this.rainGain || !this.ctx) return;
     const ct = this.ctx.currentTime;
     const v = this.rainLevel;
-    this.rainGain.gain.setTargetAtTime(0.006 + v * 0.05, ct, 0.9);
-    if (this.seaGain) this.seaGain.gain.setTargetAtTime(0.03 + v * 0.03, ct, 1.0);
-    if (this.windGain) this.windGain.gain.setTargetAtTime(0.035 + v * 0.05, ct, 1.0);
+    this.rainGain.gain.setTargetAtTime(0.002 + v * 0.021, ct, 0.9);
+    if (this.seaGain) this.seaGain.gain.setTargetAtTime(0.03 + v * 0.028, ct, 1.0);
+    if (this.windGain) this.windGain.gain.setTargetAtTime(0.032 + v * 0.042, ct, 1.0);
   }
 
   /* 0 = shaant, 1 = tense (stealth, climax) */

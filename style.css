@@ -934,3 +934,73 @@ html, body {
   background: rgba(6, 9, 14, 0.5);
   backdrop-filter: blur(4px);
 }
+
+
+/* ---------------------------------------------------------------- */
+/* level complete                                                    */
+/* ---------------------------------------------------------------- */
+.cardBtn.primary {
+  background: linear-gradient(180deg, rgba(255, 216, 158, 0.97), rgba(228, 172, 96, 0.92));
+  color: #17130c;
+  border-color: rgba(255, 232, 188, 0.9);
+  font-weight: 600;
+  box-shadow: 0 10px 34px rgba(255, 190, 110, 0.28);
+}
+.cardBtn.primary:active { background: #ffe6b8; transform: scale(0.97); }
+
+.levelDone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.ldBadge {
+  font-size: 9px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: #17130c;
+  background: var(--warm);
+  padding: 5px 13px;
+  border-radius: 999px;
+  box-shadow: 0 0 26px rgba(255, 200, 130, 0.45);
+}
+.ldChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+.ldChip {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8ddc8;
+  border: 1px solid rgba(255, 206, 138, 0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: rgba(255, 206, 138, 0.06);
+}
+
+
+/* "agla mission" HUD chip — mission poora hone par dikhta hai */
+.nextBtn {
+  appearance: none;
+  pointer-events: auto;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid rgba(255, 232, 188, 0.9);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 216, 158, 0.97), rgba(228, 172, 96, 0.92));
+  color: #17130c;
+  font-family: var(--serif);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  animation: nextPulse 2.6s infinite ease-in-out;
+}
+.nextBtn:active { transform: scale(0.96); }
+@keyframes nextPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(255, 190, 110, 0.28); }
+  50% { box-shadow: 0 0 28px rgba(255, 190, 110, 0.62); }
+}

@@ -166,7 +166,7 @@ export class UI {
     el.cardActions.innerHTML = '';
     for (const action of opts.actions || []) {
       const b = document.createElement('button');
-      b.className = 'cardBtn';
+      b.className = 'cardBtn' + (action.primary ? ' primary' : '');
       b.textContent = action.label;
       b.addEventListener('click', () => { if (action.onClick) action.onClick(); });
       el.cardActions.appendChild(b);
@@ -723,6 +723,54 @@ export class UI {
       node: wrap,
       silent: true,
       actions: [{ label: firstTime ? 'Samajh gaya — chalo' : 'Band karo', onClick: () => this.closeOverlay() }],
+    });
+  }
+
+  /* ---------------- level complete ---------------- */
+  nextMission(label) {
+    const b = $('btnNext');
+    if (!b) return;
+    if (!label) {
+      b.classList.add('hidden');
+      return;
+    }
+    b.textContent = 'Agla mission →';
+    b.classList.remove('hidden');
+  }
+
+  levelComplete(data, onNext, onStay) {
+    const wrap = document.createElement('div');
+    wrap.className = 'levelDone';
+    const badge = document.createElement('div');
+    badge.className = 'ldBadge';
+    badge.textContent = `Mission ${data.index || ''} poora`;
+    wrap.appendChild(badge);
+    const chips = document.createElement('div');
+    chips.className = 'ldChips';
+    (data.stats || []).forEach((s) => {
+      const c = document.createElement('span');
+      c.className = 'ldChip';
+      c.textContent = s;
+      chips.appendChild(c);
+    });
+    wrap.appendChild(chips);
+
+    this.overlay({
+      title: data.title || 'Mission poora',
+      paragraphs: data.lines || [],
+      node: wrap,
+      silent: true,
+      actions: [
+        {
+          label: data.nextLabel || 'Agla mission →',
+          primary: true,
+          onClick: () => { this.closeOverlay(); if (onNext) onNext(); },
+        },
+        {
+          label: 'Yahin ruko',
+          onClick: () => { this.closeOverlay(); if (onStay) onStay(); },
+        },
+      ],
     });
   }
 
