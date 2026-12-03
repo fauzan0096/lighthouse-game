@@ -19,6 +19,7 @@ export const MISSIONS = {
       'Barish tez ho rahi hai. Taala kholo, generator jalao, samundar ko roshni bhejo.',
     ],
     tip: 'Darwaze ke saamne khade ho ke "Dekho" dabao — andar chale jao.',
+    spoken: 'दुर्गापुर। बारह साल बाद लौटी हो। लाइटहाउस बेचना है, पर अंदर दादाजी की चिट्ठी तुम्हारा इंतज़ार कर रही है।',
   },
   2: {
     tag: 'Mission 2 · Samundar Ka Raaz',
@@ -29,6 +30,7 @@ export const MISSIONS = {
       'Sach dhundh mein hai. Dheere chalo, dhyaan se suno.',
     ],
     tip: 'Teeno buzurgon se baat karo. Phir Raghav Kaka ke paas wapas jao.',
+    spoken: 'सुबह। बारिश रुक गई, पर धुंध ने पूरा गाँव निगल लिया है। तीन बुज़ुर्ग अब भी चुप हैं।',
   },
   3: {
     tag: 'Mission 3 · Dhokha',
@@ -39,6 +41,7 @@ export const MISSIONS = {
       'Guard ki safed roshni ghoomti hai. Parde ke peeche chhupo — warna pakde jaoge.',
     ],
     tip: '"Chhupo" dabao jab roshni paas aaye. Phir aage badho.',
+    spoken: 'रात। तूफ़ान। सुंदर का घर — दरवाज़ा खुला है। रोशनी से छुपो, वरना पकड़े जाओगे।',
   },
   4: {
     tag: 'Mission 4 · Aakhri Lighthouse',
@@ -49,6 +52,7 @@ export const MISSIONS = {
       'Ek galti — saari roshniyan bujh jayengi. Dobara shuru karna padega.',
     ],
     tip: 'Kram: lahar → machhli → langar → chidiya → chaand.',
+    spoken: 'रात। समुंदर। पाँचवाँ लाइटहाउस एक छुपे हुए द्वीप पर है। क्रम याद रखना।',
   },
   5: {
     tag: 'Mission 5 · Nayi Roshni',
@@ -59,6 +63,7 @@ export const MISSIONS = {
       'Gaon walon ke chhote kaam poore karo — teesra raasta khulega.',
     ],
     tip: 'Ghanti se pehle sab padho: memorial, aakhri chitthi, aur teen chhote kaam.',
+    spoken: 'सुबह। समुंदर चुप है। लाइटहाउस के पीछे एक कमरा है, जिसे तुमने कभी नहीं देखा।',
   },
 };
 
@@ -353,3 +358,27 @@ export function chapterTag(chapter) {
   const c = CHAPTERS[chapter] || CHAPTERS[1];
   return c.tag;
 }
+
+// Bolne wala narration (Devanagari) — device ki apni Hindi voice se.
+export const SPOKEN = {
+  letters: {
+    letter1: 'मीरा, अगर तुम ये पढ़ रही हो, तो मतलब मैं नहीं रहा। लाइटहाउस मत बेचना। रोशनी जलाओ। ताले का कोड: चालीस, शून्य, एक। मुझे माफ़ कर देना।',
+    diary: 'मालाबार चोरी का जहाज़ था। तीन रोशनी का मतलब था खतरा। लेकिन उस रात किसी ने वो रोशनी भेजी जो हमने नहीं भेजी थी।',
+    letter3: 'मीरा, मेरा दोस्त सुंदर था। उसने हमारा पैटर्न गद्दारों को बेच दिया। आज गाँव उसी को भगवान मानता है।',
+    naksha: 'पाँच लाइटहाउस। क्रम याद रखना: लहर, मछली, लंगर, चिड़िया, चाँद।',
+    letter4: 'इस पत्थर के नीचे मालाबार है। चालीस लोग। मैं उन्हें बचा नहीं पाया, और सच भी नहीं बताया। ये मेरा सबसे बड़ा पाप है।',
+    letter5: 'ये कमरा मैंने उन आखिरी सालों में छुपके से बनाया था। अब फैसला तुम्हारा है। बस लाइटहाउस मत बेचना।',
+  },
+  hooks: {
+    1: 'तुम आखिरी हो, मीरा।',
+    2: 'एस ने धोखा दिया।',
+    3: 'जो डूब गया, वो दोबारा ऊपर आएगा।',
+    4: 'अब तुम तय करो — माफ़ करना है या बदला लेना है।',
+    5: 'घंटी बजाओ। सच का फैसला करो।',
+  },
+  endings: {
+    truth: 'मीरा ने सब कुछ सबके सामने रख दिया। गाँव टूटा, पर चालीस साल का झूठ खत्म हुआ।',
+    silence: 'मीरा ने कुछ नहीं बताया। गाँव सोता रहा। सच चुप रहा, पर ज़िंदा रहा।',
+    middle: 'मीरा ने सच को एक जगह रख दिया, जहाँ जो जानना चाहे जान सके। गाँव धीरे-धीरे ठीक हुआ।',
+  },
+};

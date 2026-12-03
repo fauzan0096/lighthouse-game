@@ -647,6 +647,16 @@ export class UI {
     invRow.appendChild(inv);
     wrap.appendChild(invRow);
 
+    const voiceRow = document.createElement('label');
+    voiceRow.className = 'setRow toggle';
+    voiceRow.innerHTML = '<span>Bolne wala (awaaz)</span>';
+    const voice = document.createElement('input');
+    voice.type = 'checkbox';
+    voice.checked = opts.voice !== false;
+    voice.addEventListener('change', () => onChange({ voice: voice.checked }));
+    voiceRow.appendChild(voice);
+    wrap.appendChild(voiceRow);
+
     const qRow = document.createElement('div');
     qRow.className = 'setRow';
     qRow.innerHTML = '<span>Graphics</span>';

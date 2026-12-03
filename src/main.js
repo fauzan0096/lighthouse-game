@@ -4,6 +4,7 @@ import { buildAreas } from './areas.js';
 import { AmbientAudio } from './audio.js';
 import { UI } from './ui.js';
 import { createGame } from './game.js';
+import { Narrator } from './voice.js';
 
 const EYE = 1.65;
 const $ = (id) => document.getElementById(id);
@@ -35,6 +36,10 @@ const areas = buildAreas(scene);
 const colliders = world.colliders.concat(areas.colliders);
 
 const audio = new AmbientAudio();
+const narrator = new Narrator();
+narrator.init();
+narrator.setOn(true);
+narrator.onState = (active) => audio.duck(active);
 const ui = new UI();
 
 const player = {
@@ -235,6 +240,8 @@ function teleportToArea(area, pos, yaw) {
 const ctx = {
   scene, camera, player, refs, areas, audio, ui, view,
   teleport, teleportToArea, fadeTo, lightning, groundHeight, EYE,
+  speak: (text) => narrator.speak(text),
+  stopVoice: () => narrator.stop(),
 };
 
 game = createGame(ctx);
@@ -452,7 +459,7 @@ function openGuide() {
 function openSettings() {
   if (ui.isOpen()) return;
   audio.click();
-  ui.settings(settings, (patch) => {
+  ui.settings({ ...settings, voice: narrator.on }, (patch) => {
     if (patch.volume != null) {
       settings.volume = patch.volume;
       audio.setVolume(patch.volume);
@@ -462,6 +469,7 @@ function openSettings() {
       sens = patch.sensitivity;
     }
     if ('invertY' in patch) settings.invertY = patch.invertY;
+    if ('voice' in patch) narrator.setOn(patch.voice);
     if (patch.quality) applyQuality(patch.quality);
   });
 }
@@ -756,6 +764,7 @@ function frame(now) {
     }
 
     const stormy = refs.moodName === 'storm' || refs.moodName === 'dusk';
+    audio.setIntensity(Math.min(1, (game.state.risk || 0) * 1.4));
     if (elapsed > nextLightning) {
       if (stormy) lightning();
       nextLightning = elapsed + (stormy ? 7 + Math.random() * 9 : 42 + Math.random() * 30);

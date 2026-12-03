@@ -22,6 +22,7 @@ Game browser mein chalta hai (WebGL). `index.html` kholo ya FreeMilk ke **Run** 
 | Kaam (quests) | **Kaam** | Q |
 | Naksha | minimap tap / **◎** | M |
 | Madad / Settings | **?** / **⚙** | Esc (band karo) |
+| Awaaz (bolne wala) | Settings mein toggle | — |
 
 Phone ko landscape nahi ghoomana padta — game khud 90° ghoom kar landscape mein rehta hai.
 
@@ -43,7 +44,9 @@ raushni, fog, barish aur aawaz sab mission ke hisaab se badalte hain.
 - **three.js** (local `vendor/` — koi CDN nahi), plain ES modules, koi build step nahi
 - Procedural 3D: island, lighthouse, gaon, samundar, barish, baadal, mist
 - Post-processing: bloom + colour grade + vignette + grain
-- Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal) — koi audio file nahi
+- Music: code se bana score (pad + bass + halki dhun) + reverb, mission ke mausam aur tension ke hisaab se badalta hai
+- Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal, foghorn) — koi audio file nahi, aur master pe compressor hai taaki aawaaz kabhi "phati" na lage
+- **Voice narration:** device ki apni Hindi aawaaz (speechSynthesis) mission brief, chitthi, hook aur ending sunati hai — Settings mein on/off
 - GTA-style minimap: aap kahan ho, kahan jana hai, kitna door hai
 
 ## Files
@@ -57,7 +60,8 @@ src/world.js      main island: lighthouse, gaon, samundar, mausam
 src/areas.js      interiors: Sundar ka ghar, paanchva island, museum
 src/story.js      chitthiyan, dialogues, missions, endings, text
 src/ui.js         HUD/cards/map/minimap/settings/endings UI
-src/audio.js      procedural sound engine
+src/audio.js      procedural sound engine + score
+src/voice.js       device ki Hindi awaaz se narration
 src/materials.js  textures (glow, mist, cloud) code se
 vendor/           three.js + post-processing (self-contained)
 ```
