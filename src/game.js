@@ -86,6 +86,7 @@ export function createGame(ctx) {
       ui.overlay({
         title: name,
         paragraphs: [line],
+        dialogue: true,
         onClose: finish,
         actions: [{ label: i >= lines.length ? 'Theek hai' : 'Aage', onClick: step }],
       });

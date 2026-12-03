@@ -46,7 +46,7 @@ raushni, fog, barish aur aawaz sab mission ke hisaab se badalte hain.
 - Post-processing: bloom + colour grade + vignette + grain
 - Music: code se bana score (pad + bass + halki dhun) + reverb, mission ke mausam aur tension ke hisaab se badalta hai
 - Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal, foghorn) — koi audio file nahi, aur master pe compressor hai taaki aawaaz kabhi "phati" na lage
-- **Voice narration:** jo bhi text screen pe aata hai — chitthi, dialogue, mission brief, hint, hook, ending, museum — sab device ki apni awaaz mein bhi bolta hai (speechSynthesis). Hindi voice ho to Devanagari, warna Hinglish en-IN voice se. Lamba text chhote tukdon mein bolta hai, isliye beech mein nahi kaatta. Settings mein on/off.
+- **Voice narration:** sirf **dialogue** bolta hai (NPC ki baat-cheet) — device ki apni awaaz (speechSynthesis) se. Hindi voice ho to Devanagari, warna Hinglish en-IN voice se. Baaki sab (chitthi, brief, hint, ending) chup rehta hai. Settings mein on/off.
 - GTA-style minimap: aap kahan ho, kahan jana hai, kitna door hai
 
 ## Files
