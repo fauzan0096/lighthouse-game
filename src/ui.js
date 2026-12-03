@@ -45,6 +45,14 @@ export class UI {
     this._promptText = '';
     this._subTimer = null;
     this._tcTimer = null;
+    this._narrator = null;
+  }
+
+  attachVoice(narrator) { this._narrator = narrator; }
+
+  _speak(text, mode = 'append') {
+    if (!this._narrator || !text) return;
+    try { this._narrator.speak(text, mode); } catch (err) { /* voice band — game chalta rahe */ }
   }
 
   get open() { return this._open; }
@@ -64,6 +72,7 @@ export class UI {
     s.classList.add('pop');
     if (this._subTimer) clearTimeout(this._subTimer);
     this._subTimer = setTimeout(() => s.classList.add('hidden'), ms);
+    this._speak(text, 'append');
   }
 
   toast(text) {
@@ -169,6 +178,10 @@ export class UI {
     this._promptText = '';
     this._open = true;
     this._onClose = opts.onClose || null;
+    if (opts.silent !== true) {
+      const body = (opts.paragraphs || []).join(' ');
+      this._speak((opts.title ? opts.title + '. ' : '') + body, 'flush');
+    }
   }
 
   closeOverlay() {
@@ -189,6 +202,7 @@ export class UI {
     el.tcSub.textContent = card.sub || '';
     el.titleCard.classList.remove('hidden');
     el.titleCard.classList.add('show');
+    this._speak(`${card.title || ''}. ${card.sub || ''}`, 'flush');
     let done = false;
     const finish = () => {
       if (done) return;
@@ -546,11 +560,16 @@ export class UI {
     this.overlay({
       title: meta.tag,
       node: wrap,
+      silent: true,
       actions: [{
         label: 'Chalo',
         onClick: () => { this.closeOverlay(); if (onGo) onGo(); },
       }],
     });
+    this._speak(
+      `${meta.tag}. ${meta.day}, ${meta.time}, ${meta.weather}. ${meta.brief.join(' ')} ${meta.tip || ''}`,
+      'flush'
+    );
   }
 
   /* ---------------- journal + quests ---------------- */
@@ -559,6 +578,7 @@ export class UI {
       this.overlay({
         title: 'Chitthiyan',
         paragraphs: ['Abhi koi chitthi nahi mili. Lighthouse ke andar dekho.'],
+        silent: true,
         actions: [{ label: 'Theek hai', onClick: () => this.closeOverlay() }],
       });
       return;
@@ -578,6 +598,7 @@ export class UI {
     this.overlay({
       title: `Chitthiyan (${letters.length})`,
       node: wrap,
+      silent: true,
       actions: [{ label: 'Band karo', onClick: () => this.closeOverlay() }],
     });
   }
@@ -604,6 +625,7 @@ export class UI {
     this.overlay({
       title: 'Kaam',
       node: wrap,
+      silent: true,
       actions: [{ label: 'Band karo', onClick: () => this.closeOverlay() }],
     });
   }
@@ -684,6 +706,7 @@ export class UI {
     this.overlay({
       title: 'Settings',
       node: wrap,
+      silent: true,
       actions: [{ label: 'Band karo', onClick: () => this.closeOverlay() }],
     });
   }
@@ -705,8 +728,10 @@ export class UI {
     this.overlay({
       title: firstTime ? 'Kaise khelna hai' : 'Madad',
       node: wrap,
+      silent: true,
       actions: [{ label: firstTime ? 'Samajh gaya — chalo' : 'Band karo', onClick: () => this.closeOverlay() }],
     });
+    this._speak(lines.join(' ') + (objective ? ' Abhi: ' + objective : ''), 'flush');
   }
 
   /* ---------------- ending ---------------- */
@@ -738,5 +763,6 @@ export class UI {
     el.ending.classList.remove('hidden');
     el.ending.classList.add('show');
     el.ending.scrollTop = 0;
+    this._speak(`${data.title}. ${data.paragraphs.join(' ')}`, 'flush');
   }
 }

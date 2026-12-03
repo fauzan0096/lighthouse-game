@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { LETTERS, DIALOGUES, CHAPTERS, MISSIONS, PUZZLES, TOWERS, QUESTS, ENDINGS, SPOKEN, objectiveFor } from './story.js';
+import { LETTERS, DIALOGUES, CHAPTERS, MISSIONS, PUZZLES, TOWERS, QUESTS, ENDINGS, objectiveFor } from './story.js';
 import { softGlow } from './materials.js';
 
 export function createGame(ctx) {
@@ -59,7 +59,6 @@ export function createGame(ctx) {
     if (!L) return;
     if (!state.letters.includes(id)) state.letters.push(id);
     audio.page();
-    if (ctx.speak && SPOKEN.letters[id]) ctx.speak(SPOKEN.letters[id]);
     ui.overlay({
       title: L.title,
       paragraphs: L.paragraphs,
@@ -120,7 +119,6 @@ export function createGame(ctx) {
     const mission = MISSIONS[n];
     if (refs.setMood) refs.setMood(mission.mood);
     audio.setRain(mission.mood === 'storm' ? 1 : mission.mood === 'dusk' ? 0.6 : mission.mood === 'night' ? 0.3 : 0);
-    if (ctx.speak && mission.spoken) ctx.speak(mission.spoken);
 
     const place = () => {
       if (n === 1) {
@@ -274,7 +272,6 @@ export function createGame(ctx) {
   }
 
   function chapterOneEnd() {
-    if (ctx.speak && SPOKEN.hooks[1]) ctx.speak(SPOKEN.hooks[1]);
     ui.overlay({
       title: 'Chapter 1 · Aakhri Roshni',
       paragraphs: [
@@ -340,7 +337,6 @@ export function createGame(ctx) {
   function chapterTwoEnd() {
     say('"S ne dhokha diya."', 5600);
     audio.whisper();
-    if (ctx.speak && SPOKEN.hooks[2]) ctx.speak(SPOKEN.hooks[2]);
     setTimeout(() => {
       ui.overlay({
         title: 'Chapter 2 · Samundar Ka Raaz',
@@ -494,7 +490,6 @@ export function createGame(ctx) {
 
   function sundarConfront() {
     audio.heartbeat(3);
-    if (ctx.speak && SPOKEN.hooks[3]) ctx.speak(SPOKEN.hooks[3]);
     runDialogue('sundar_confront', () => {
       ctx.fadeTo(() => {
         go('main', new THREE.Vector3(-16, 0, 27), 0.4, 0);
@@ -625,7 +620,6 @@ export function createGame(ctx) {
     state.ending = key;
     audio.whisper();
     audio.shimmer();
-    if (ctx.speak && SPOKEN.endings[key]) ctx.speak(SPOKEN.endings[key]);
     const e = ENDINGS[key];
     ui.ending(key, e, () => window.location.reload());
   }

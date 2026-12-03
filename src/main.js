@@ -41,6 +41,7 @@ narrator.init();
 narrator.setOn(true);
 narrator.onState = (active) => audio.duck(active);
 const ui = new UI();
+ui.attachVoice(narrator);
 
 const player = {
   pos: new THREE.Vector3(2, groundHeight(2, 46) + EYE, 46),
