@@ -43,6 +43,11 @@ raushni, fog, barish aur aawaz sab mission ke hisaab se badalte hain.
 
 - **three.js** (local `vendor/` — koi CDN nahi), plain ES modules, koi build step nahi
 - Procedural 3D: island, lighthouse, gaon, samundar, barish, baadal, mist
+- **Living gaon (GTA-style):** aadmi, aurtein, bachche aur budhe apne raste par chalte hain —
+  asli walk-cycle, ruk kar saans lena, paas aane par tumhari taraf munh ghumana. Saath mein
+  murgiyan, gaay, sookhti machhli, kapde ki rassi, barrels aur nariyal ke ped (instanced — ek
+  draw call). Har ped/insaan ke neeche contact shadow, isliye zameen par chipke lagte hain.
+- Coconut palms: curved trunk + 9 patte per ped, poora grove sirf 3 draw call mein
 - Post-processing: bloom + colour grade + vignette + grain
 - Music: code se bana score (pad + bass + halki dhun) + reverb, mission ke mausam aur tension ke hisaab se badalta hai
 - Sound: sab kuch WebAudio se bana hai (barish, hawa, samundar, piano, dhadkan, signal, foghorn) — koi audio file nahi, aur master pe compressor hai taaki aawaaz kabhi "phati" na lage
