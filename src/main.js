@@ -278,8 +278,10 @@ function startStick(e) {
 }
 
 function moveStick(e) {
-  const dx = e.clientX - stick.ox;
-  const dy = e.clientY - stick.oy;
+  // screen is rotated 90deg on phones — convert the drag into stage space first
+  const d = localDelta(e.clientX - stick.ox, e.clientY - stick.oy);
+  const dx = d.x;
+  const dy = d.y;
   const len = Math.hypot(dx, dy);
   const k = len > STICK_LIMIT ? STICK_LIMIT / len : 1;
   const kx = dx * k;
@@ -372,6 +374,30 @@ function applyQuality(level) {
   if (refs.moonLight) refs.moonLight.castShadow = refs.shadowsOn && !refs.indoor;
   renderer.shadowMap.enabled = level !== 'low';
   syncViewport();
+}
+
+/* phone garam ho to khud graphics neeche kar do */
+let perfAccum = 0;
+let perfFrames = 0;
+let autoDropped = false;
+
+function watchPerformance(dt) {
+  if (ui.isOpen()) {
+    perfAccum = 0;
+    perfFrames = 0;
+    return;
+  }
+  perfAccum += dt;
+  perfFrames += 1;
+  if (perfFrames < 90) return;
+  const avg = perfAccum / perfFrames;
+  perfAccum = 0;
+  perfFrames = 0;
+  if (!autoDropped && settings.quality !== 'low' && avg > 1 / 26) {
+    autoDropped = true;
+    applyQuality('low');
+    ui.toast('Graphics Low kar diya — phone ko aaram, game smooth.');
+  }
 }
 
 function toggleTorch() {
@@ -540,7 +566,8 @@ function updatePlayer(dt) {
   const moving = input.mag > 0.06 && !blocked;
 
   if (moving) {
-    const speed = player.crouch ? 1.9 : 3.5;
+    const running = stick.active && stick.mag > 0.9 && !player.crouch;
+    const speed = player.crouch ? 1.9 : running ? 5.4 : 3.5;
     const fx = -Math.sin(player.yaw);
     const fz = -Math.cos(player.yaw);
     const rx = Math.cos(player.yaw);
@@ -706,6 +733,7 @@ $('startBtn').addEventListener('click', () => {
 /* ------------------------------------------------------------------ */
 let last = performance.now();
 let nextLightning = 9;
+let nextFog = 22;
 
 function frame(now) {
   requestAnimationFrame(frame);
@@ -713,11 +741,19 @@ function frame(now) {
   last = now;
   elapsed += dt;
 
+  watchPerformance(dt);
+
   if (game.state.started) {
     updatePlayer(dt);
     game.update(dt, elapsed);
     updateWaypoint(elapsed);
     updateMinimap();
+
+    if (elapsed > nextFog) {
+      const foggy = refs.moodName === 'storm' || refs.moodName === 'dusk' || refs.moodName === 'day';
+      if (foggy) audio.foghorn();
+      nextFog = elapsed + 34 + Math.random() * 30;
+    }
 
     const stormy = refs.moodName === 'storm' || refs.moodName === 'dusk';
     if (elapsed > nextLightning) {

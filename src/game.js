@@ -51,6 +51,7 @@ export function createGame(ctx) {
     const m = MISSIONS[state.chapter] || MISSIONS[1];
     ui.objective(objectiveFor(state));
     ui.chapter(`${m.day} · ${CHAPTERS[state.chapter].title}`);
+    ui.weather(`${m.time} · ${m.weather}`);
   }
 
   function openLetter(id, after) {
@@ -117,6 +118,7 @@ export function createGame(ctx) {
     const meta = CHAPTERS[n];
     const mission = MISSIONS[n];
     if (refs.setMood) refs.setMood(mission.mood);
+    audio.setRain(mission.mood === 'storm' ? 1 : mission.mood === 'dusk' ? 0.6 : mission.mood === 'night' ? 0.3 : 0);
 
     const place = () => {
       if (n === 1) {

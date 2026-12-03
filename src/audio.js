@@ -390,4 +390,38 @@ export class AmbientAudio {
     src.start(t);
     src.stop(t + 2.7);
   }
+
+  /* foghorn — dhundh mein dur se aati aawaz */
+  foghorn() {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(88, t);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(320, t);
+    filter.frequency.linearRampToValueAtTime(180, t + 2.4);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.14, t + 0.35);
+    gain.gain.setValueAtTime(0.14, t + 1.7);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 2.7);
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.master);
+    osc.start(t);
+    osc.stop(t + 2.8);
+  }
+
+  /* mausam ke hisaab se barish, hawa aur samundar */
+  setRain(level) {
+    if (!this.rainGain || !this.ctx) return;
+    const v = Math.max(0, Math.min(1, level));
+    const ct = this.ctx.currentTime;
+    this.rainGain.gain.setTargetAtTime(0.004 + v * 0.075, ct, 0.5);
+    if (this.seaGain) this.seaGain.gain.setTargetAtTime(0.04 + v * 0.05, ct, 0.6);
+    if (this.windGain) this.windGain.gain.setTargetAtTime(0.07 + v * 0.08, ct, 0.6);
+  }
 }

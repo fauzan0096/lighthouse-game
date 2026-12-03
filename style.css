@@ -920,3 +920,17 @@ html, body {
   background: radial-gradient(circle at 40% 35%, rgba(255, 242, 218, 0.95), rgba(255, 206, 138, 0.55));
   box-shadow: 0 0 32px rgba(255, 196, 120, 0.7);
 }
+
+#weatherChip {
+  display: inline-block;
+  margin: 5px 0 8px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255, 206, 138, 0.26);
+  border-radius: 999px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #cfdae6;
+  background: rgba(6, 9, 14, 0.5);
+  backdrop-filter: blur(4px);
+}

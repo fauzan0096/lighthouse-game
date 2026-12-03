@@ -6,6 +6,7 @@ export class UI {
     this.el = {
       hud: $('hud'),
       chapterTag: $('chapterTag'),
+      weatherChip: $('weatherChip'),
       objective: $('objective'),
       waypoint: $('waypoint'),
       waypointArrow: $('waypointArrow'),
@@ -82,6 +83,15 @@ export class UI {
 
   chapter(tag) {
     this.el.chapterTag.textContent = tag;
+  }
+
+  weather(text) {
+    if (!text) {
+      this.el.weatherChip.classList.add('hidden');
+      return;
+    }
+    this.el.weatherChip.textContent = text;
+    this.el.weatherChip.classList.remove('hidden');
   }
 
   prompt(label) {

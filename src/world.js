@@ -176,6 +176,7 @@ export function buildWorld(scene) {
   );
   ground.receiveShadow = true;
   scene.add(ground);
+  refs.groundMat = ground.material;
 
   /* ------------------------------------------------------------------ */
   /* sea                                                                 */
@@ -195,6 +196,7 @@ export function buildWorld(scene) {
   }));
   sea.position.y = SEA_LEVEL;
   scene.add(sea);
+  refs.seaMat = sea.material;
 
   const foamTex = M.foamTexture(4);
   foamTex.repeat.set(5, 1);
@@ -1161,6 +1163,11 @@ export function buildWorld(scene) {
     moonHalo.visible = m.moonVis;
     rainLines.material.opacity = 0.06 + m.rain * 0.3;
     rainLines.visible = m.rain > 0 && !refs.indoor;
+    if (refs.groundMat) {
+      refs.groundMat.roughness = m.rain > 0.25 ? 0.6 : 0.95;
+      refs.groundMat.metalness = m.rain > 0.25 ? 0.22 : 0;
+    }
+    if (refs.seaMat) refs.seaMat.metalness = 0.5 + m.rain * 0.2;
     for (const c of clouds.children) {
       c.material.opacity = name === 'day' ? 0.12 : name === 'dawn' ? 0.15 : 0.24;
     }
