@@ -34,10 +34,14 @@ export function buildWorld(scene) {
   const matWood = new THREE.MeshStandardMaterial({ color: 0x5d4a3e, roughness: 1 });
   const matWoodDark = new THREE.MeshStandardMaterial({ color: 0x332922, roughness: 1 });
   const matRust = new THREE.MeshStandardMaterial({ color: 0x7a5138, roughness: 1 });
-  const matBrass = new THREE.MeshStandardMaterial({ color: 0xb9904a, roughness: 0.4, metalness: 0.7 });
-  const matGlass = new THREE.MeshStandardMaterial({
-    color: 0xa8dcef, roughness: 0.1, metalness: 0.4,
-    transparent: true, opacity: 0.2, side: THREE.DoubleSide,
+  const matBrass = new THREE.MeshPhysicalMaterial({
+    color: 0xc49a52, roughness: 0.3, metalness: 0.95,
+    clearcoat: 0.65, clearcoatRoughness: 0.22, envMapIntensity: 1.2,
+  });
+  const matGlass = new THREE.MeshPhysicalMaterial({
+    color: 0xa8dcef, roughness: 0.06, metalness: 0.3,
+    clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.4,
+    transparent: true, opacity: 0.22, side: THREE.DoubleSide,
   });
   const matWindowWarm = new THREE.MeshBasicMaterial({ color: 0xffc07a, transparent: true, opacity: 0.95 });
   const matWindowDark = new THREE.MeshBasicMaterial({ color: 0x2c3a47, transparent: true, opacity: 0.95 });
@@ -73,8 +77,15 @@ export function buildWorld(scene) {
   moonLight.shadow.bias = -0.0016;
   scene.add(moonLight);
   scene.add(moonLight.target);
+
+  // rim light — tower ke peeche se thandi roshni, isse 3D depth ubharti hai
+  const rimLight = new THREE.PointLight(0x9fc6ea, 26, 48, 2);
+  rimLight.position.set(-17, 18, -19);
+  scene.add(rimLight);
+
   refs.hemi = hemi;
   refs.moonLight = moonLight;
+  refs.rimLight = rimLight;
 
   /* ------------------------------------------------------------------ */
   /* sky, stars, moon, clouds                                            */
@@ -1752,7 +1763,76 @@ export function buildWorld(scene) {
   }
   scene.add(ship);
 
+  /* ------------------------------------------------------------------ */
+  /* seagulls (din) + lamp ke andar dhool ke kan                         */
+  /* ------------------------------------------------------------------ */
+  const gulls = new THREE.Group();
+  const gullMat = new THREE.MeshStandardMaterial({ color: 0xd6d9df, roughness: 0.9, side: THREE.DoubleSide });
+  const gullList = [];
+  for (let i = 0; i < 5; i++) {
+    const b = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.22, 4, 6), gullMat);
+    body.rotation.x = Math.PI / 2;
+    b.add(body);
+    const wings = [];
+    for (const side of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.18), gullMat);
+      w.rotation.x = -Math.PI / 2;
+      w.position.x = side * 0.31;
+      b.add(w);
+      wings.push(w);
+    }
+    b.userData = {
+      r: 22 + Math.random() * 14,
+      y: 17 + Math.random() * 9,
+      speed: 0.11 + Math.random() * 0.08,
+      phase: Math.random() * Math.PI * 2,
+      flap: 4 + Math.random() * 2.4,
+      wings,
+    };
+    gulls.add(b);
+    gullList.push(b);
+  }
+  scene.add(gulls);
+
+  const MOTE = 80;
+  const moteBase = new Float32Array(MOTE * 3);
+  const motePos = new Float32Array(MOTE * 3);
+  for (let i = 0; i < MOTE; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rr = Math.sqrt(Math.random()) * 2.5;
+    moteBase[i * 3] = Math.cos(a) * rr;
+    moteBase[i * 3 + 1] = Math.random() * 3.0 - 1.3;
+    moteBase[i * 3 + 2] = Math.sin(a) * rr;
+  }
+  const moteGeo = new THREE.BufferGeometry();
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({
+    color: 0xffdba8, size: 0.07, sizeAttenuation: true, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+  });
+  const motes = new THREE.Points(moteGeo, moteMat);
+  motes.position.y = lampY;
+  motes.frustumCulled = false;
+  lighthouse.add(motes);
+
   refs.positions = positions;
+  refs.setEnv = (tex) => {
+    if (!tex) return;
+    for (const m of [seaMat, matBrass, matGlass, lampMat]) {
+      m.envMap = tex;
+      m.needsUpdate = true;
+    }
+    seaMat.envMapIntensity = 1.25;
+    matBrass.envMapIntensity = 1.2;
+    matGlass.envMapIntensity = 1.4;
+    lampMat.envMapIntensity = 0.9;
+    if (refs.groundMat) {
+      refs.groundMat.envMap = tex;
+      refs.groundMat.envMapIntensity = 0.5;
+      refs.groundMat.needsUpdate = true;
+    }
+  };
   refs.people = { idle: idlePeople, walkers };
   refs.shadowsOn = true;
   refs.setIndoor = (v) => {
@@ -1814,6 +1894,13 @@ export function buildWorld(scene) {
 
   refs.moodName = 'dusk';
   refs.baseExposure = 1.08;
+  // pehla sky-box (main.js isse PMREM reflections banata hai)
+  refs.envColors = {
+    top: MOODS.dusk.skyTop,
+    horizon: MOODS.dusk.skyBottom,
+    ground: MOODS.dusk.fog,
+    sun: MOODS.dusk.moon,
+  };
   refs.setMood = (name) => {
     const m = MOODS[name] || MOODS.dusk;
     refs.moodName = name;
@@ -1848,7 +1935,18 @@ export function buildWorld(scene) {
     for (let i = 0; i < walkers.length; i++) {
       walkers[i].group.visible = i / walkers.length < crowd;
     }
+
+    gulls.visible = name === 'day' || name === 'dawn' || name === 'dusk';
+    if (rimLight) {
+      rimLight.color.setHex(m.moon);
+      rimLight.intensity = name === 'day' ? 10 : name === 'dawn' ? 18 : 26;
+    }
+    // environment reflections ke liye — main.js isse sky-box banata hai
+    refs.envColors = { top: m.skyTop, horizon: m.skyBottom, ground: m.fog, sun: m.moon };
   };
+
+  // dusk default ab yahin lag jata hai — main.js isi se pehla sky-box banata hai
+  // (setMood turant call nahi karte: kuch consts neeche define hote hain)
 
   /* ------------------------------------------------------------------ */
   /* per-frame update                                                    */
@@ -1890,6 +1988,28 @@ export function buildWorld(scene) {
     }
 
     refs.flywheel.rotation.z = t * (power > 0.001 ? 6 : 0.15);
+
+    for (let i = 0; i < gullList.length; i++) {
+      const b = gullList[i];
+      const u = b.userData;
+      const a = u.phase + t * u.speed;
+      b.position.set(Math.cos(a) * u.r, u.y + Math.sin(a * 2.1) * 1.3, Math.sin(a) * u.r);
+      b.rotation.y = -a + Math.PI / 2;
+      const flap = Math.sin(t * u.flap + u.phase) * 0.55;
+      u.wings[0].rotation.x = -Math.PI / 2 + flap;
+      u.wings[1].rotation.x = -Math.PI / 2 + flap;
+    }
+
+    moteMat.opacity = Math.min(0.7, power * 0.8) * (0.72 + Math.sin(t * 1.7) * 0.2);
+    if (power > 0.01) {
+      for (let i = 0; i < MOTE; i++) {
+        const o = i * 3;
+        motePos[o] = moteBase[o] + Math.sin(t * 0.35 + i) * 0.28;
+        motePos[o + 1] = moteBase[o + 1] + Math.sin(t * 0.5 + i * 1.7) * 0.34;
+        motePos[o + 2] = moteBase[o + 2] + Math.cos(t * 0.29 + i * 0.7) * 0.28;
+      }
+      moteGeo.attributes.position.needsUpdate = true;
+    }
 
     updatePeople(dt, t, camera);
 

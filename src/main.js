@@ -5,6 +5,7 @@ import { AmbientAudio } from './audio.js';
 import { UI } from './ui.js';
 import { createGame } from './game.js';
 import { Narrator } from './voice.js';
+import { makeSkyEnv } from './env.js';
 
 const EYE = 1.65;
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,30 @@ scene.add(camera);
 
 const world = buildWorld(scene);
 const refs = world.refs;
+
+/* environment reflections — har mausam ka apna sky-box (three-playground trick) */
+function refreshEnv() {
+  const c = refs.envColors;
+  if (!c) return;
+  try {
+    const tex = makeSkyEnv(renderer, {
+      top: c.top, horizon: c.horizon, ground: c.ground, sun: c.sun,
+      sunX: 0.24, sunY: 0.33,
+    });
+    if (tex && refs.setEnv) refs.setEnv(tex);
+  } catch (err) {
+    console.warn('Environment map available nahi — simple lighting.', err);
+  }
+}
+if (refs.setMood) {
+  const baseSetMood = refs.setMood;
+  refs.setMood = (name) => {
+    baseSetMood(name);
+    refreshEnv();
+  };
+}
+refreshEnv();
+
 const areas = buildAreas(scene);
 const colliders = world.colliders.concat(areas.colliders);
 

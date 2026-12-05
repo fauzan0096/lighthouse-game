@@ -49,6 +49,13 @@ raushni, fog, barish aur aawaz sab mission ke hisaab se badalte hain.
   draw call). Har ped/insaan ke neeche contact shadow, isliye zameen par chipke lagte hain.
 - Coconut palms: curved trunk + 9 patte per ped, poora grove sirf 3 draw call mein
 - Post-processing: bloom + colour grade + vignette + grain
+- **Environment reflections:** har mausam ka apna procedural sky-box (canvas gradient + sooraj/chaand),
+  PMREM se environment map banta hai aur samundar, peetal, lantern glass aur wet zameen usme
+  reflect karte hain. Koi HDRI file nahi — sab code se. (Technique apne three-playground repo se.)
+- **Rim light + physical materials:** tower ke peeche thandi rim light (3D depth), aur peetal/glass
+  ke liye MeshPhysicalMaterial (clearcoat) — lamp aur lens ab asli kaanch-jaisa lagta hai.
+- Seagulls din ke mission mein tower ke chaaron taraf udte hain; lamp jalne par uske andar
+  dhool ke kan roshni mein tairte hain.
 - Music: code se bana score — D-minor pad + bass + ek yaad reh jaane wali 4-bar dhun,
   halki arpeggio aur kabhi-kabhi ek bell. Reverb ke saath, mission ke mausam aur tension ke
   hisaab se khulta/bharta hai; dialogue ke waqt khud dheema ho jata hai.
